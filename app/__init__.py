@@ -10,11 +10,12 @@ login_manager.login_view = 'login'
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
+
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
-    
-        @app.route('/debug-ip')
+
+    @app.route('/debug-ip')
     def debug_ip():
         import requests
         try:
@@ -28,6 +29,7 @@ def create_app(config_class=Config):
 
     db.init_app(app)
     login_manager.init_app(app)
+
 
     with app.app_context():
         import sys, importlib
