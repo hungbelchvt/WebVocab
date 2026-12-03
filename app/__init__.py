@@ -13,6 +13,18 @@ def load_user(user_id):
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    
+        @app.route('/debug-ip')
+    def debug_ip():
+        import requests
+        try:
+            response = requests.get(
+                'https://ipinfo.io/json',
+                timeout=10
+            )
+            return response.json()
+        except Exception as e:
+            return {'error': str(e)}, 500
 
     db.init_app(app)
     login_manager.init_app(app)
