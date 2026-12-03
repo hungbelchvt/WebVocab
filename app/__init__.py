@@ -1,3 +1,4 @@
+
 from flask import Flask
 from config import Config
 from app.models import db, User
@@ -15,6 +16,7 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
+    # Temporary endpoint: Check Render outbound IP
     @app.route('/debug-ip')
     def debug_ip():
         import requests
@@ -27,9 +29,49 @@ def create_app(config_class=Config):
         except Exception as e:
             return {'error': str(e)}, 500
 
+    # Temporary endpoint: Test Gemini API
+    @app.route('/debug-gemini')
+    def debug_gemini():
+        from google import genai
+        import os
+
+        try:
+            api_key = os.environ.get('GEMINI_API_KEY')
+            model = os.environ.get('GEMINI_MODEL')
+
+            if not api_key:
+                return {
+                    'status': 'error',
+                    'error': 'GEMINI_API_KEY is not configured'
+                }, 500
+
+            if not model:
+                return {
+                    'status': 'error',
+                    'error': 'GEMINI_MODEL is not configured'
+                }, 500
+
+            client = genai.Client(api_key=api_key)
+
+            response = client.models.generate_content(
+                model=model,
+                contents="Reply with exactly: OK"
+            )
+
+            return {
+                'status': 'success',
+                'model': model,
+                'response': response.text
+            }
+
+        except Exception as e:
+            return {
+                'status': 'error',
+                'error': str(e)
+            }, 500
+
     db.init_app(app)
     login_manager.init_app(app)
-
 
     with app.app_context():
         import sys, importlib
