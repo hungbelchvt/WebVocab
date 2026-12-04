@@ -581,7 +581,9 @@ def edit_word(word_id):
 @login_required
 def add_word(topic_id):
     topic = Topic.query.get_or_404(topic_id)
-    form = WordForm()
+    form = WordForm(topic_id=topic.id)
+    topics = Topic.query.order_by(Topic.id).all()
+    form.topic_id.choices = [(t.id, t.name) for t in topics]
 
     if form.validate_on_submit():
         # 1. Create the public word
@@ -590,6 +592,7 @@ def add_word(topic_id):
             ipa=form.ipa.data,
             definition=form.definition.data,
             example_sentence=form.example_sentence.data,
+            synonyms=form.synonyms.data,
             topic_id=topic.id,
             user_id=current_user.id
         )

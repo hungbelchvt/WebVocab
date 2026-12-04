@@ -26,8 +26,13 @@ class WordForm(FlaskForm):
     definition = TextAreaField('Định nghĩa (Definition)', validators=[DataRequired(message='Vui lòng nhập định nghĩa.')])
     example_sentence = TextAreaField('Câu ví dụ (Example Sentence - Tùy chọn)')
     synonyms = StringField('Từ đồng nghĩa (Cách nhau bởi dấu phẩy, Tùy chọn)')
-    topic_id = SelectField('Chủ đề', coerce=int, validators=[DataRequired(message='Vui lòng chọn chủ đề.')])
+    topic_id = SelectField('Chủ đề', coerce=int, choices=[], validators=[DataRequired(message='Vui lòng chọn chủ đề.')])
     submit = SubmitField('Lưu từ vựng')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.topic_id.choices is None:
+            self.topic_id.choices = []
 
 class TopicForm(FlaskForm):
     name = StringField('Tên chủ đề', validators=[DataRequired(message='Vui lòng nhập tên chủ đề.'), Length(min=2, max=100, message='Tên chủ đề từ 2 đến 100 ký tự.')])
